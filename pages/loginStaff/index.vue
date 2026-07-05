@@ -72,7 +72,9 @@ const submitForm = async () => {
       },
     });
 
-    // Store token and redirect
+    // Store token and redirect (clear other-role tokens so a stale one can't take priority)
+    localStorage.removeItem('token');
+    localStorage.removeItem('memberToken');
     localStorage.setItem('staffToken', data.token);
     await router.push('/staff/staffDashboard'); // Redirect to the member dashboard
   } catch (err) {

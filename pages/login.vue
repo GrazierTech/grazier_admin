@@ -28,7 +28,9 @@ const submitForm = async () => {
       }
     });
 
-    // Store token and redirect
+    // Store token and redirect (clear other-role tokens so a stale one can't take priority)
+    localStorage.removeItem('staffToken');
+    localStorage.removeItem('memberToken');
     localStorage.setItem('token', data.token);
     await router.push('/dashboard'); // Use router for redirection
   } catch (err) {
