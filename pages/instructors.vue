@@ -100,7 +100,7 @@ const {
     ...photoDropzoneRest
 } = useDropzone({
     onDrop: onPhotoDrop,
-    maxSize: 6000000,
+    maxSize: 5000000,
     accept: ['.jpg', '.png', '.jpeg', '.gif'],
     multiple: true, // Allow multiple photo uploads
     maxFiles: 10
@@ -110,10 +110,8 @@ function onPhotoDrop(acceptFiles, rejectReasons) {
     newUpload.value = true;
     //console.log('acsspet', acceptFiles)
     if (rejectReasons.length > 0) {
-        alertTitle.value = 'There seems to be a problem uploading your images!';
-        alertSubtitle.value = rejectReasons[0].errors[0].message;
-        alertButton.value = "Re-upload";
-        openDialog();
+        const isSizeError = rejectReasons[0].errors[0].code === 'file-too-large';
+        alert(isSizeError ? 'Sorry, maximum image size is 5 MBs.' : rejectReasons[0].errors[0].message);
     } else {
         photosDropzone.files.push(...acceptFiles);
         photos.value = photosDropzone.files.map((file) => ({
@@ -367,8 +365,11 @@ const saveChanges = async () => {
     // Logic for saving changes
     newUpload.value = false;
     await updateInstructor();
-    //console.log("pulled back instr",instructors.value)
-    selectedInstructors.value = instructors.value.filter(instructor => instructor.gymId == selected.value)
+    // console.log("pulled back instr", instructors.value)
+    const instructorList = Array.isArray(instructors.value)
+        ? instructors.value
+        : instructors.value?.instructors ?? []
+    selectedInstructors.value = instructorList.filter(instructor => instructor.gymId == selected.value)
     //dataTableKey.value = Date.now();
     isOpen.value = false; // Close the dialog after saving
 };
@@ -632,9 +633,10 @@ async function onDragEnd() {
                             <Card class="p-4 bg-white flex flex-col p-0 bg-gray-100 shadow-none border-none">
                                 <div class="flex flex-row gap-2">
                                     <div class="relative inline-block ">
-                                        <img class=" rounded-t-lg "
+                                        <img class=" rounded-t-lg cursor-pointer"
                                             :src="instructor.instructorPhotoUrl || '../_nuxt/assets/img/blank_dp.png'"
-                                            alt="Instructor Picture" />
+                                            alt="Instructor Picture"
+                                            @click="handleEditInstructor(instructor.instructorId)" />
                                         <div
                                             class="absolute top-2 cursor-pointer right-2 font-semibold text-white bg-green-800 text-xs p-1 rounded items-center flex">
                                             <Icon name="material-symbols:drag-indicator" size="15" />Drag Order
@@ -658,17 +660,20 @@ async function onDragEnd() {
 
                                         </div>
                                     </div>
-                                    <h3 class="text-lg font-semibold text-left relative bottom-5">{{
+                                    <h3 class="text-lg font-semibold text-left relative bottom-5 cursor-pointer"
+                                        @click="handleEditInstructor(instructor.instructorId)">{{
                                         instructor.instructorFirstName }} "{{
                                             instructor.alias }}" {{
                                             instructor.instructorLastName }}</h3>
                                     <div class="flex flex-row relative bottom-5">
                                         <span v-if="flagCode(instructor.country)" class="fi"
                                             :class="`fi-${flagCode(instructor.country)}`" aria-hidden="true"> </span>
-                                        <p v-if="instructor.instructorTitle" class="text-gray-600 text-sm ml-2 ">{{
+                                        <p v-if="instructor.instructorTitle" class="text-gray-600 text-sm ml-2 cursor-pointer"
+                                            @click="handleEditInstructor(instructor.instructorId)">{{
                                             instructor.instructorTitle }}</p>
 
-                                        <p v-else="instructor.instructorTitle " class="text-gray-600 text-sm ml-2">
+                                        <p v-else="instructor.instructorTitle " class="text-gray-600 text-sm ml-2 cursor-pointer"
+                                            @click="handleEditInstructor(instructor.instructorId)">
                                             Instructor</p>
                                     </div>
 
@@ -718,10 +723,12 @@ async function onDragEnd() {
                     <template #item="{ element: instructor }">
                         <Card class="relative flex overflow-hidden rounded-lg shadow-none border-none bg-gray-100">
                             <!-- 1) background image -->
-                            <div class="absolute inset-y-0 right-0 w-1/2" :style="{
+                            <div class="absolute inset-y-0 right-0 w-1/2 cursor-pointer"
+                                @click="handleEditInstructor(instructor.instructorId)"
+                                :style="{
                                 backgroundImage: `url(${instructor.instructorPhotoUrl || '../_nuxt/assets/img/blank_dp.png'})`,
                                 backgroundSize: 'cover',
-                                backgroundPosition: 'center',
+                                backgroundPosition: 'top',
                             }" />
 
                             <!-- 2) gradient (lower z-index) -->
@@ -740,17 +747,20 @@ async function onDragEnd() {
 
                             <div class="col-span-1 flex flex-col text-left px-4 py-4 text-nowrap ">
 
-                                <h3 class="text-lg font-semibold text-left relative  text-nowrap">{{
-                                    instructor.instructorFirstName }} <div v-if="instructor.alias">"{{
-                                        instructor.alias }}" </div>{{
+                                <h3 class="text-lg font-semibold text-left relative text-nowrap cursor-pointer"
+                                    @click="handleEditInstructor(instructor.instructorId)">{{
+                                    instructor.instructorFirstName }}<span v-if="instructor.alias"> "{{
+                                        instructor.alias }}"</span> {{
                                             instructor.instructorLastName }}</h3>
                                 <div class="flex flex-row relative ">
                                     <span v-if="flagCode(instructor.country)" class="fi"
                                         :class="`fi-${flagCode(instructor.country)}`" aria-hidden="true"> </span>
-                                    <p v-if="instructor.instructorTitle" class="text-gray-600 text-sm ml-2 ">{{
+                                    <p v-if="instructor.instructorTitle" class="text-gray-600 text-sm ml-2 cursor-pointer"
+                                        @click="handleEditInstructor(instructor.instructorId)">{{
                                         instructor.instructorTitle }}</p>
 
-                                    <p v-else="instructor.instructorTitle " class="text-gray-600 text-sm ml-2">
+                                    <p v-else="instructor.instructorTitle " class="text-gray-600 text-sm ml-2 cursor-pointer"
+                                        @click="handleEditInstructor(instructor.instructorId)">
                                         Instructor</p>
                                 </div>
                                 <br>
@@ -831,7 +841,7 @@ async function onDragEnd() {
                             Information
                         </div>
                         <div class="grid  md:grid-cols-12 grid-cols-6 gap-2 border p-6 rounded-md border-gray-400">
-                            <div class="space-y-3 cursor-pointer items-center row-span-3 md:col-span-4 col-span-6">
+                            <div class="space-y-3 cursor-pointer items-start self-start row-span-3 md:col-span-4 col-span-6">
                                 <Label for="profile_picture">Instructor Picture</Label>
                                 <div v-bind="getRootProps()" class="justify-center flex ">
                                     <input v-bind="getInputProps()" />

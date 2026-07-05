@@ -10,10 +10,9 @@
     <ul class="hidden md:flex space-x-6 font-medium items-center ml-auto h-[40px]">
       <!-- Desktop nav: internal routes => NuxtLink -->
       <li><NuxtLink to="/" class="nav-link"  exact-active-class=""> Home</NuxtLink></li>
-      <!-- Hash links stay as <a> -->
-      <li><a href="#about" class="nav-link">About</a></li>
-      <li><a href="#services" class="nav-link">Services</a></li>
-      <li><a href="#contact" class="nav-link">Contact us</a></li>
+      <li><NuxtLink :to="sectionLink('about')" class="nav-link">About</NuxtLink></li>
+      <li><NuxtLink :to="sectionLink('services')" class="nav-link">Services</NuxtLink></li>
+      <li><NuxtLink :to="sectionLink('contact')" class="nav-link">Contact us</NuxtLink></li>
 
       <!-- Auth-dependent items: client-only to avoid SSR mismatch -->
       <ClientOnly>
@@ -67,10 +66,9 @@
       <li>
         <NuxtLink to="/" class="nav-link" @click="toggleMenu" >Home</NuxtLink>
       </li>
-      <!-- Hash links stay <a>; still close menu -->
-      <li><a href="#about" class="nav-link" @click="toggleMenu">About</a></li>
-      <li><a href="#services" class="nav-link" @click="toggleMenu">Services</a></li>
-      <li><a href="#contact" class="nav-link" @click="toggleMenu">Contact us</a></li>
+      <li><NuxtLink :to="sectionLink('about')" class="nav-link" @click="toggleMenu">About</NuxtLink></li>
+      <li><NuxtLink :to="sectionLink('services')" class="nav-link" @click="toggleMenu">Services</NuxtLink></li>
+      <li><NuxtLink :to="sectionLink('contact')" class="nav-link" @click="toggleMenu">Contact us</NuxtLink></li>
 
       <!-- Auth-dependent items (client-only) -->
       <ClientOnly>
@@ -118,10 +116,16 @@ const toggleMenu = () => {
 const route = useRoute();
 const isDashboard = computed(() => route.name === 'index' || route.path === '/index');
 
+const sectionLink = (section) => ({
+  path: '/',
+  hash: `#${section}`,
+});
+
 
 
 // Add and remove scroll event listener
 onMounted(() => {
+  //console.log("token exist?:" + localStorage.getItem('token'))
   if (localStorage.getItem('token')) {
     dashboardPath.value = '/dashboard'
   } else if (localStorage.getItem('staffToken')) {

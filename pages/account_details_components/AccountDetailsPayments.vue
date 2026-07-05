@@ -39,6 +39,7 @@ const bankElement = ref(null);
 const loading = ref(false);
 const selectedCardType = ref('credit')
 const success = ref(false);
+const emit = defineEmits(['saved'])
 
 
 const PUBLISHABLE = config.public.STRIPE_PUBLISHABLE_KEY;
@@ -194,6 +195,7 @@ async function saveCard() {
             }
             await loadPaymentMethods();
             toggleAddPaymentSection()
+            emit('saved')
        
         }
     } catch (e) {
@@ -242,6 +244,7 @@ async function saveBank() {
             }
             await loadPaymentMethods();
             toggleAddPaymentSection();
+            emit('saved')
            
         }
     } catch (e) {

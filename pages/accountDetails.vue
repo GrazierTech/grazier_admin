@@ -32,6 +32,7 @@ const alertSubtitle = ref("Unknown Error")
 const alertButton = ref("Re-upload")
 const alertTitle = ref("Alert Title")
 const router = useRouter();
+const route = useRoute();
 const membersJoinedThisMonth = ref('')
 const membersJoinedThisMonthPct = ref('')
 const membersJoinedThisYear = ref('')
@@ -67,6 +68,13 @@ const handleConfirm = () => {
     });
 
     closeDialog()
+}
+
+const handlePaymentsSaved = () => {
+    reloadNuxtApp({
+        path: route.fullPath,
+        ttl: 1000,
+    })
 }
 
 const loadGym = async () => {
@@ -196,7 +204,7 @@ watch(
                 </div>
                 <div class="col-span-2 grid items-start gap-6 lg:col-span-1  mb-6">
                     <Container>
-                        <AccountDetailsPayments />
+                        <AccountDetailsPayments @saved="handlePaymentsSaved" />
                     </Container>
                     <Container>
                         <AccountDetailsUserLevel />
